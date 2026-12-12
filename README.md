@@ -69,6 +69,18 @@ availability. It does not execute the new workflows or establish result accuracy
 Current installed-companion results and remaining native checks are in
 [validation notes](docs/VALIDATION.md).
 
+## IFC takeoff engine
+
+[`ifc-takeoff/`](ifc-takeoff/README.md) is a self-contained Node package that is separate from the plugin packages. It reads IFC files with web-ifc, returns takeoff quantities through a stdio MCP server, and writes a GLB v2 plus `manifest.json` model package. It does not need the takeoff.bid app or companion, and `scripts/build.py` does not package it.
+
+```sh
+cd ifc-takeoff
+npm ci
+npm test
+```
+
+The folder has its own MIT `LICENSE` and [third-party notices](ifc-takeoff/THIRD-PARTY-NOTICES.md). web-ifc is MPL-2.0 and stays an unmodified npm dependency. [`ifc-takeoff/test-models/`](ifc-takeoff/test-models/README.md) has synthetic IFC files with expected totals that other IFC work can reuse.
+
 See [submission checklist](docs/SUBMISSION.md) and [privacy](PRIVACY.md). Report issues at https://github.com/masonearl/construction-takeoff-plugins/issues or hi@masonearl.com. MIT applies to plugin code and instructions only; see NOTICE.
 
 Public local-preview setup and download: https://www.masonearl.com/pages/construction-takeoff/plugin.html

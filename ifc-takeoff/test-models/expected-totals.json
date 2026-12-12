@@ -1,0 +1,426 @@
+{
+  "note": "Hand-derived from the dimensions in scripts/generate-test-models.mjs, not from engine output. si values are metres, square metres, cubic metres or a count. Tolerance: exact for quantity_set and count, 0.5% for geometry.",
+  "geometryTolerance": 0.005,
+  "models": [
+    {
+      "file": "building-small.ifc",
+      "schema": "IFC4",
+      "container": "Level 1",
+      "lengthUnit": {
+        "name": "MILLIMETRE",
+        "toMetres": 0.001
+      },
+      "defaultUnitSystem": "metric",
+      "elements": [
+        {
+          "globalId": "1wcQZg38XELmSqdRp1eDhu",
+          "ifcClass": "IfcSlab",
+          "name": "Ground slab",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "area",
+              "si": 24,
+              "basis": "geometry",
+              "value": 24,
+              "unit": "sq m"
+            },
+            {
+              "kind": "volume",
+              "si": 4.8,
+              "basis": "geometry",
+              "value": 4.8,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "3FSCzsEsbBiEDAsDUSyphG",
+          "ifcClass": "IfcWall",
+          "name": "North wall",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "area",
+              "si": 18,
+              "basis": "quantity_set",
+              "value": 18,
+              "unit": "sq m"
+            },
+            {
+              "kind": "volume",
+              "si": 3.6,
+              "basis": "quantity_set",
+              "value": 3.6,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "2RDyB3KTtc0aiHcfHY196x",
+          "ifcClass": "IfcWall",
+          "name": "South wall",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "area",
+              "si": 18,
+              "basis": "quantity_set",
+              "value": 18,
+              "unit": "sq m"
+            },
+            {
+              "kind": "volume",
+              "si": 3.6,
+              "basis": "quantity_set",
+              "value": 3.6,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "01PVDOSMNOUqL5RkAVQvQi",
+          "ifcClass": "IfcWall",
+          "name": "East wall",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "area",
+              "si": 10.8,
+              "basis": "geometry",
+              "value": 10.8,
+              "unit": "sq m"
+            },
+            {
+              "kind": "volume",
+              "si": 2.16,
+              "basis": "geometry",
+              "value": 2.16,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "34q4bSiu0gKgzLrB5V4IW1",
+          "ifcClass": "IfcWall",
+          "name": "West wall",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "area",
+              "si": 10.8,
+              "basis": "geometry",
+              "value": 10.8,
+              "unit": "sq m"
+            },
+            {
+              "kind": "volume",
+              "si": 2.16,
+              "basis": "geometry",
+              "value": 2.16,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "1gFzj42L5ugF1DL9aWLwmV",
+          "ifcClass": "IfcColumn",
+          "name": "Centre column",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 3,
+              "basis": "geometry",
+              "value": 3,
+              "unit": "m"
+            },
+            {
+              "kind": "volume",
+              "si": 0.27,
+              "basis": "geometry",
+              "value": 0.27,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "0Bt60Jnua6w1JgIQ7K7HHv",
+          "ifcClass": "IfcBeam",
+          "name": "Ridge beam",
+          "material": "Steel",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 6,
+              "basis": "quantity_set",
+              "value": 6,
+              "unit": "m"
+            },
+            {
+              "kind": "volume",
+              "si": 0.48,
+              "basis": "quantity_set",
+              "value": 0.48,
+              "unit": "cu m"
+            }
+          ]
+        },
+        {
+          "globalId": "335lEfMLpSSt0pZTtAI5y8",
+          "ifcClass": "IfcDoor",
+          "name": "Entry door",
+          "material": "Timber",
+          "quantities": [
+            {
+              "kind": "count",
+              "si": 1,
+              "basis": "count",
+              "value": 1,
+              "unit": "ea"
+            }
+          ]
+        }
+      ],
+      "elementCount": 8,
+      "totalsByClassMaterialSize": [
+        {
+          "ifcClass": "IfcSlab",
+          "material": "Concrete",
+          "size": null,
+          "count": 1,
+          "area": 24,
+          "areaUnit": "sq m",
+          "volume": 4.8,
+          "volumeUnit": "cu m"
+        },
+        {
+          "ifcClass": "IfcWall",
+          "material": "Concrete",
+          "size": null,
+          "count": 4,
+          "area": 57.6,
+          "areaUnit": "sq m",
+          "volume": 11.52,
+          "volumeUnit": "cu m"
+        },
+        {
+          "ifcClass": "IfcColumn",
+          "material": "Concrete",
+          "size": null,
+          "count": 1,
+          "length": 3,
+          "lengthUnit": "m",
+          "volume": 0.27,
+          "volumeUnit": "cu m"
+        },
+        {
+          "ifcClass": "IfcBeam",
+          "material": "Steel",
+          "size": null,
+          "count": 1,
+          "length": 6,
+          "lengthUnit": "m",
+          "volume": 0.48,
+          "volumeUnit": "cu m"
+        },
+        {
+          "ifcClass": "IfcDoor",
+          "material": "Timber",
+          "size": null,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "utility-storm-sewer.ifc",
+      "schema": "IFC4X3_ADD2",
+      "container": "Utility corridor",
+      "lengthUnit": {
+        "name": "FOOT",
+        "toMetres": 0.3048
+      },
+      "defaultUnitSystem": "imperial",
+      "elements": [
+        {
+          "globalId": "32460Aj7EU3A6VLJg5TTgy",
+          "ifcClass": "IfcPipeSegment",
+          "name": "SD-1",
+          "typeName": "12\" RCP Class III",
+          "material": "RCP",
+          "size": "12\"",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 30.48,
+              "basis": "quantity_set",
+              "value": 100,
+              "unit": "ft"
+            }
+          ]
+        },
+        {
+          "globalId": "3lNzSYoXlsMcb7n8GA6mHl",
+          "ifcClass": "IfcPipeSegment",
+          "name": "SD-2",
+          "typeName": "12\" RCP Class III",
+          "material": "RCP",
+          "size": "12\"",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 45.72,
+              "basis": "quantity_set",
+              "value": 150,
+              "unit": "ft"
+            }
+          ]
+        },
+        {
+          "globalId": "07t3j6Vko0JREvrolcAfiV",
+          "ifcClass": "IfcPipeSegment",
+          "name": "SS-1",
+          "typeName": "8\" HDPE SDR 17",
+          "material": "HDPE",
+          "size": "8\"",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 24.384,
+              "basis": "geometry",
+              "value": 80,
+              "unit": "ft"
+            }
+          ]
+        },
+        {
+          "globalId": "2Pipe$Seg8inHDPE000001",
+          "ifcClass": "IfcPipeSegment",
+          "name": "SS-2",
+          "typeName": "8\" HDPE SDR 17",
+          "material": "HDPE",
+          "size": "8\"",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 13.8684,
+              "basis": "quantity_set",
+              "value": 45.5,
+              "unit": "ft"
+            }
+          ]
+        },
+        {
+          "globalId": "3g5P5dDBWmaEbx0nNid6nk",
+          "ifcClass": "IfcPipeFitting",
+          "name": "8\" HDPE 45 bend",
+          "scope": "Pipe fitting",
+          "material": "HDPE",
+          "size": "8\"",
+          "quantities": [
+            {
+              "kind": "count",
+              "si": 1,
+              "basis": "count",
+              "value": 1,
+              "unit": "ea"
+            }
+          ]
+        },
+        {
+          "globalId": "2LGa9z97SvneOjfvncsifU",
+          "ifcClass": "IfcDistributionChamberElement",
+          "name": "MH-1 48\" manhole",
+          "scope": "Manhole",
+          "material": "Concrete",
+          "size": "48\"",
+          "quantities": [
+            {
+              "kind": "count",
+              "si": 1,
+              "basis": "count",
+              "value": 1,
+              "unit": "ea"
+            }
+          ]
+        },
+        {
+          "globalId": "2GQjgEmcj31HYzfdGg2Cnc",
+          "ifcClass": "IfcDistributionChamberElement",
+          "name": "CB-1 catch basin",
+          "scope": "Catch basin",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "count",
+              "si": 1,
+              "basis": "count",
+              "value": 1,
+              "unit": "ea"
+            }
+          ]
+        },
+        {
+          "globalId": "3bQMZp8RYW1c38qrjSUnRd",
+          "ifcClass": "IfcCivilElement",
+          "name": "Concrete headwall",
+          "material": "Concrete",
+          "quantities": [
+            {
+              "kind": "volume",
+              "si": 0.679604318208,
+              "basis": "geometry",
+              "value": 0.888888888889,
+              "unit": "cu yd"
+            }
+          ]
+        }
+      ],
+      "elementCount": 8,
+      "totalsByClassMaterialSize": [
+        {
+          "ifcClass": "IfcPipeSegment",
+          "material": "RCP",
+          "size": "12\"",
+          "count": 2,
+          "length": 250,
+          "lengthUnit": "ft"
+        },
+        {
+          "ifcClass": "IfcPipeSegment",
+          "material": "HDPE",
+          "size": "8\"",
+          "count": 2,
+          "length": 125.5,
+          "lengthUnit": "ft"
+        },
+        {
+          "ifcClass": "IfcPipeFitting",
+          "material": "HDPE",
+          "size": "8\"",
+          "count": 1
+        },
+        {
+          "ifcClass": "IfcDistributionChamberElement",
+          "material": "Concrete",
+          "size": "48\"",
+          "count": 1
+        },
+        {
+          "ifcClass": "IfcDistributionChamberElement",
+          "material": "Concrete",
+          "size": null,
+          "count": 1
+        },
+        {
+          "ifcClass": "IfcCivilElement",
+          "material": "Concrete",
+          "size": null,
+          "count": 1,
+          "volume": 0.888888888889,
+          "volumeUnit": "cu yd"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "materials": [
+    { "key": "HDPE", "match": ["hdpe", "high density polyethylene", "high-density polyethylene"] },
+    { "key": "PVC", "match": ["pvc", "polyvinyl chloride"] },
+    { "key": "RCP", "match": ["rcp", "reinforced concrete pipe"] },
+    { "key": "DIP", "match": ["dip", "ductile iron"] },
+    { "key": "CMP", "match": ["cmp", "corrugated metal"] },
+    { "key": "VCP", "match": ["vcp", "vitrified clay"] },
+    { "key": "Copper", "match": ["copper"] },
+    { "key": "Steel", "match": ["steel"] },
+    { "key": "Concrete", "match": ["concrete"] }
+  ],
+  "sizeProperties": ["NominalDiameter", "Nominal Diameter", "NominalSize", "Diameter", "Size"],
+  "scopeRules": [
+    { "ifcClass": "IfcDistributionChamberElement", "namePattern": "catch\\s*basin|\\binlet\\b|\\bCB[- ]?\\d", "scope": "Catch basin" },
+    { "ifcClass": "IfcDistributionChamberElement", "objectTypePattern": "catch\\s*basin|inlet", "scope": "Catch basin" },
+    { "ifcClass": "IfcDistributionChamberElement", "predefinedType": "MANHOLE", "scope": "Manhole" },
+    { "ifcClass": "IfcDistributionChamberElement", "predefinedType": "INSPECTIONCHAMBER", "scope": "Inspection chamber" },
+    { "ifcClass": "IfcDistributionChamberElement", "predefinedType": "VALVECHAMBER", "scope": "Valve chamber" },
+    { "ifcClass": "IfcDistributionChamberElement", "predefinedType": "METERCHAMBER", "scope": "Meter chamber" },
+    { "ifcClass": "IfcDistributionChamberElement", "predefinedType": "SUMP", "scope": "Sump" }
+  ]
+}
