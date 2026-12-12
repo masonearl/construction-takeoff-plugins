@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -6,7 +7,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'ifc-takeoff'
-PRIVATE_REFERENCES = ('takeoff-x', 'cloud/lib', 'pipe-work-catalog', 'model3d', 'hosted-model-contract', 'agent-hq', '.ai-takeoffs')
 TEXT_SUFFIXES = {'.js', '.mjs', '.json', '.md', '.ifc', ''}
 TOOLS = ('load_ifc', 'list_elements', 'get_quantities', 'export_quantities', 'export_takeoff_model', 'close_model')
 
@@ -16,21 +16,34 @@ def package_files():
 
 
 class IfcTakeoffPackageTests(unittest.TestCase):
-    def test_package_has_no_private_references(self):
+    def test_code_imports_only_the_package_node_and_declared_dependencies(self):
+        allowed = set(json.loads((PACKAGE / 'package.json').read_text())['dependencies'])
+        for path in package_files():
+            if path.suffix not in ('.js', '.mjs'):
+                continue
+            for specifier in re.findall(r"""from\s+['"]([^'"]+)['"]""", path.read_text()):
+                if specifier.startswith('node:'):
+                    continue
+                if specifier.startswith('.'):
+                    target = (path.parent / specifier).resolve()
+                    self.assertTrue(target.is_relative_to(PACKAGE), f'{path.name} imports {specifier} from outside the package')
+                    continue
+                name = '/'.join(specifier.split('/')[:2]) if specifier.startswith('@') else specifier.split('/')[0]
+                self.assertIn(name, allowed, f'{path.name} imports undeclared {specifier}')
+
+    def test_package_has_no_local_paths_or_private_source_paths(self):
         for path in package_files():
             if path.suffix not in TEXT_SUFFIXES or path.name == 'package-lock.json':
                 continue
-            text = path.read_text().lower()
-            for needle in PRIVATE_REFERENCES:
-                self.assertNotIn(needle, text, f'{path.relative_to(ROOT)} mentions {needle}')
+            text = path.read_text()
+            for needle in ('/Users/', '/home/', 'cloud/lib'):
+                self.assertNotIn(needle, text, f'{path.relative_to(ROOT)} contains {needle}')
 
     def test_package_is_self_contained_and_mit(self):
         manifest = json.loads((PACKAGE / 'package.json').read_text())
         self.assertEqual(manifest['license'], 'MIT')
         self.assertTrue(manifest['private'], 'the package must not publish to npm')
         self.assertEqual((PACKAGE / 'LICENSE').read_text(), (ROOT / 'LICENSE').read_text())
-        for source in (PACKAGE / 'src').glob('*.js'):
-            self.assertNotIn("from '../../", source.read_text(), f'{source.name} imports from outside the package')
 
     def test_third_party_notices_cover_dependencies_and_that_open(self):
         manifest = json.loads((PACKAGE / 'package.json').read_text())

@@ -26,16 +26,16 @@ test('the stdio MCP server lists six tools and runs a full takeoff', async () =>
     const loaded = await call('load_ifc', { path: modelPath('utility-storm-sewer.ifc') });
     assert.equal(loaded.schema, 'IFC4X3_ADD2');
     assert.equal(loaded.lengthUnit.name, 'FOOT');
-    assert.equal(loaded.elementCountByClass.IfcPipeSegment, 4);
+    assert.equal(loaded.elementCountByClass.IfcPipeSegment, 5);
 
     const model_id = loaded.modelId;
     assert.equal((await call('list_elements', { model_id, ifc_class: 'IfcDistributionChamberElement' })).total, 2);
     const { rows } = await call('get_quantities', { model_id, group_by: ['material', 'size'], ifc_class: 'IfcPipeSegment' });
-    assert.equal(rows.find((r) => r.group.material === 'RCP').quantities.length.value, 250);
+    assert.equal(rows.find((r) => r.group.material === 'RCP').quantities.length.value, 250.5);
 
     const dir = mkdtempSync(join(tmpdir(), 'ifc-takeoff-mcp-'));
     const rowsFile = await call('export_quantities', { model_id, format: 'csv', output_path: join(dir, 'quantities.csv') });
-    assert.equal(rowsFile.rowCount, 8);
+    assert.equal(rowsFile.rowCount, 9);
     const exported = await call('export_takeoff_model', { model_id, output_dir: dir });
     assert.ok(existsSync(exported.model) && existsSync(exported.manifest));
     assert.deepEqual(await call('close_model', { model_id }), { ok: true, closed: true });

@@ -5,7 +5,7 @@ These files are synthetic. `scripts/generate-test-models.mjs` writes them, and t
 | File | Schema | Length unit | License | Content |
 |---|---|---|---|---|
 | `building-small.ifc` | IFC4 | millimetre | MIT, synthetic | One storey with a slab, four walls, a column, a beam, and a door |
-| `utility-storm-sewer.ifc` | IFC4X3_ADD2 | international foot | MIT, synthetic | Four pipes, a bend, a manhole, a catch basin, and a headwall |
+| `utility-storm-sewer.ifc` | IFC4X3_ADD2 | international foot | MIT, synthetic | Five pipes, a bend, a manhole, a catch basin, and a headwall |
 
 To write the files again, run `npm run generate-test-models`. The output is deterministic.
 
@@ -36,6 +36,7 @@ Totals: walls 57.6 sq m and 11.52 cu m, slab 24 sq m and 4.8 cu m.
 |---|---|---|---|
 | SD-1 | RCP, 12" | 100 ft | quantity set |
 | SD-2 | RCP, 12" | 150 ft | quantity set |
+| SD-3 stub | RCP, 12" | 0.5 ft | geometry. The stub is shorter than its diameter. |
 | SS-1 | HDPE, 8" | 80 ft | geometry. The pipe is skewed in plan and sloped. |
 | SS-2 | HDPE, 8" | 45.5 ft | quantity set |
 | 8" HDPE 45 bend | HDPE, 8" | 1 ea | count |
@@ -43,4 +44,4 @@ Totals: walls 57.6 sq m and 11.52 cu m, slab 24 sq m and 4.8 cu m.
 | CB-1 catch basin | Concrete | 1 ea | count |
 | Concrete headwall | Concrete | 24 cu ft (0.8889 cu yd) | geometry, 1 x 6 x 4 ft |
 
-Totals: 12" RCP 250 ft, 8" HDPE 125.5 ft, one fitting, one manhole, one catch basin.
+Totals: 12" RCP 250.5 ft, 8" HDPE 125.5 ft, one fitting, one manhole, one catch basin.

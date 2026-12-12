@@ -45,7 +45,7 @@ Tool arguments use `snake_case`. Results use `camelCase`.
 | `export_takeoff_model` | `model_id`, optional `output_dir`, `include_classes`, `unit_system`, `title` | `dir`, `model`, `manifest`, `elementCount`, `assetSHA256`, `skippedWithoutGeometry` |
 | `close_model` | `model_id` | `ok`, `closed` |
 
-The filters are `ifc_class` (one class or a list), `name_contains`, `property` (`<Pset>.<Name>`), and `property_value`.
+The filters are `ifc_class` (one exact class name or a list, so `IfcWall` does not match `IfcWallStandardCase`), `name_contains`, `property` (`<Pset>.<Name>`), and `property_value`.
 
 `group_by` is a list of keys: `class`, `scope`, `material`, `size`, `type`, `container`, or `property:<Pset>.<Name>`. The default is `["class"]`.
 
@@ -72,14 +72,16 @@ The engine reads IFC2x3, IFC4, and IFC4x3 files. It measures every `IfcElement` 
 Every quantity records its basis:
 
 - `quantity_set`: the value comes from an `IfcElementQuantity`, for example `Qto_PipeSegmentBaseQuantities.Length`. The engine uses a quantity set first.
-- `geometry`: the element has no usable quantity set, so the engine measures the web-ifc mesh. Length is the extent along the principal axis of the mesh. Area is the largest planar face. Volume is the volume of the closed mesh.
+- `geometry`: the element has no usable quantity set, so the engine measures the web-ifc mesh. Length is the extrusion depth when the body is one extruded solid. Otherwise length is the extent of the mesh along its principal axis. Area is the largest planar face. Volume is the volume of the closed mesh.
 - `count`: one element.
 
 A grouped row reports `mixed` when it adds values with different bases, and `byBasis` gives the split.
 
-Geometry-derived length is correct for straight segments. It is too short for curved or multi-segment sweeps. Review every `geometry` value against the drawings.
+The principal-axis length is too short for curved or multi-segment sweeps, and it is wrong for a segment that is shorter than its width. Review every `geometry` value against the drawings.
 
-`load_ifc` warns when the file has no length unit and when the length unit is the US survey foot.
+A quantity on the element takes priority over a quantity on its type. The engine ignores a quantity-set value of zero.
+
+`load_ifc` warns when the file has no length unit, when the length unit is the US survey foot, and when the file has no end marker.
 
 ### Material and size keys
 

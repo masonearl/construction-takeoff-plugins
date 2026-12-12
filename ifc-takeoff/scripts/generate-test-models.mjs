@@ -228,7 +228,8 @@ function utilityStormSewer() {
     { key: 'storm-1', name: 'SD-1', type: '12" RCP Class III', material: 'RCP', size: '12"', radius: 0.5, length: 100, at: [0, 0, -6], dir: alongX, nominal: 1, quantitySet: true },
     { key: 'storm-2', name: 'SD-2', type: '12" RCP Class III', material: 'RCP', size: '12"', radius: 0.5, length: 150, at: [100, 0, -6], dir: alongX, nominal: 1, quantitySet: true },
     { key: 'sewer-1', name: 'SS-1', type: '8" HDPE SDR 17', material: 'HDPE', size: '8"', radius: 1 / 3, length: 80, at: [0, 20, -8], dir: { axis: [0.6, 0.8, -0.02], ref: [0.8, -0.6, 0] }, quantitySet: false },
-    { key: 'sewer-2', guid: '2Pipe$Seg8inHDPE000001', name: 'SS-2', type: '8" HDPE SDR 17', material: 'HDPE', size: '8"', radius: 1 / 3, length: 45.5, at: [0, 40, -8], dir: alongX, quantitySet: true },
+    { key: 'sewer-2', guid: '2Pipe$Seg8inHDPE000001', name: 'SS-2', type: '8" HDPE SDR 17', material: 'HDPE', size: '8"', radius: 1 / 3, length: 45.5, at: [0, -20, -8], dir: alongX, quantitySet: true },
+    { key: 'storm-stub', name: 'SD-3 stub', type: '12" RCP Class III', material: 'RCP', size: '12"', radius: 0.5, length: 0.5, at: [250, 0, -6], dir: alongX, nominal: 1, quantitySet: false },
   ]) {
     const guid = pipe.guid ?? id(pipe.key);
     const ref = place(guid, 'IfcPipeSegment', pipe.name, { at: pipe.at, ...pipe.dir }, file.tube(pipe.radius, 0.05, pipe.length), pipe.material, { predefined: '.RIGIDSEGMENT.' });

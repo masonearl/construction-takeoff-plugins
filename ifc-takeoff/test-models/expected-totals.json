@@ -311,6 +311,23 @@
           ]
         },
         {
+          "globalId": "0Rh9Zs0ib3LR3sOF7j4rI2",
+          "ifcClass": "IfcPipeSegment",
+          "name": "SD-3 stub",
+          "typeName": "12\" RCP Class III",
+          "material": "RCP",
+          "size": "12\"",
+          "quantities": [
+            {
+              "kind": "length",
+              "si": 0.1524,
+              "basis": "geometry",
+              "value": 0.5,
+              "unit": "ft"
+            }
+          ]
+        },
+        {
           "globalId": "3g5P5dDBWmaEbx0nNid6nk",
           "ifcClass": "IfcPipeFitting",
           "name": "8\" HDPE 45 bend",
@@ -376,14 +393,14 @@
           ]
         }
       ],
-      "elementCount": 8,
+      "elementCount": 9,
       "totalsByClassMaterialSize": [
         {
           "ifcClass": "IfcPipeSegment",
           "material": "RCP",
           "size": "12\"",
-          "count": 2,
-          "length": 250,
+          "count": 3,
+          "length": 250.5,
           "lengthUnit": "ft"
         },
         {

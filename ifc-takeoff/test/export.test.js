@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -28,7 +28,7 @@ for (const want of expected.models) {
     assert.equal(manifest.assetSHA256, createHash('sha256').update(glb).digest('hex'));
     assert.equal(manifest.elements.length, want.elementCount);
     assert.equal(manifest.questions[0].id, 'scope');
-    assert.match(manifest.questions[0].prompt, /scope, units and quantity basis/);
+    assert.match(manifest.questions[0].prompt, /model scope, the units, and the basis of each quantity/);
 
     const gltf = readGlbJson(glb);
     assert.equal(gltf.asset.version, '2.0');
@@ -75,10 +75,22 @@ test('GLB positions are metres, Y-up, and each node sits at its element centre',
 
 test('include_classes, unit_system and title shape the export', async () => {
   const { manifest, result } = await exportModel('utility-storm-sewer.ifc', { include_classes: ['IfcPipeSegment'], unit_system: 'metric', title: 'Pipes only' });
-  assert.equal(result.elementCount, 4);
+  assert.equal(result.elementCount, 5);
   assert.equal(manifest.title, 'Pipes only');
   assert.ok(manifest.elements.every((e) => e.quantities.every((q) => q.unit === 'm')));
   assert.ok(near(manifest.elements.find((e) => e.name === 'SD-2').quantities[0].value, 45.72));
+});
+
+test('a long element name with a space at the cut still exports', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ifc-takeoff-long-'));
+  const longName = `${'A'.repeat(199)} tail that goes past the limit`;
+  const file = join(dir, 'long.ifc');
+  writeFileSync(file, readFileSync(modelPath('building-small.ifc'), 'utf8').replace("'Ground slab'", `'${longName}'`));
+  const { modelId } = await loadIfc({ path: file });
+  const result = exportTakeoffModel({ model_id: modelId, output_dir: dir, title: `${'T'.repeat(199)} x y` });
+  const manifest = JSON.parse(readFileSync(result.manifest, 'utf8'));
+  assert.equal(manifest.elements.find((e) => e.name.startsWith('AAA')).name, 'A'.repeat(199));
+  assert.equal(manifest.title, 'T'.repeat(199));
 });
 
 test('validateManifest rejects broken manifests', async () => {

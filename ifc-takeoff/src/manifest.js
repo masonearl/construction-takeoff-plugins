@@ -30,7 +30,7 @@ export function buildManifest({ elements, glb, title, unitSystem }) {
   const questions = [{
     id: 'scope',
     elementIDs: [],
-    prompt: 'Confirm model scope, units and quantity basis against the drawings. Record exclusions and unresolved assumptions before using quantities.',
+    prompt: 'Check the model scope, the units, and the basis of each quantity against the drawings before you use these quantities.',
   }];
   if (geometryIDs.length) {
     questions.push({
@@ -45,13 +45,13 @@ export function buildManifest({ elements, glb, title, unitSystem }) {
     id: randomUUID(),
     modelID: randomUUID(),
     projectID: randomUUID(),
-    title: title.trim().slice(0, MANIFEST_LIMITS.name),
+    title: title.trim().slice(0, MANIFEST_LIMITS.name).trim(),
     summary: `IFC takeoff model with ${elements.length} element(s) in ${unitSystem} units. Classes: ${classes.join(', ')}.`.slice(0, MANIFEST_LIMITS.text),
     assetSHA256: createHash('sha256').update(glb).digest('hex'),
     elements: elements.map((element, node) => ({
       id: element.id,
       node,
-      name: element.name.slice(0, MANIFEST_LIMITS.name),
+      name: element.name.slice(0, MANIFEST_LIMITS.name).trim(),
       scope: element.scope,
       source: [...new Set(element.quantities.map((q) => q.source))].join('; ').slice(0, MANIFEST_LIMITS.text),
       quantities: element.quantities.slice(0, MANIFEST_LIMITS.quantities).map((quantity) => {

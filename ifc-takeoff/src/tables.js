@@ -47,7 +47,7 @@ export const QUANTITY_VALUE_FIELD = {
 };
 
 export const GEOMETRY_METHOD = {
-  length: 'principal axis extent',
+  length: 'principal axis extent of the mesh',
   area: 'largest planar face',
   volume: 'closed mesh volume',
 };

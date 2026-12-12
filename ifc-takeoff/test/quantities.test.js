@@ -69,24 +69,24 @@ test('pipe length groups by material and size, split by basis', async () => {
   const { modelId } = await loadIfc({ path: modelPath('utility-storm-sewer.ifc') });
   const { rows } = getQuantities({ model_id: modelId, group_by: ['material', 'size'], ifc_class: 'IfcPipeSegment' });
   const length = (material) => rows.find((r) => r.group.material === material).quantities.length;
-  assert.deepEqual(length('RCP'), { value: 250, unit: 'ft', basis: 'quantity_set', byBasis: { quantity_set: 250 } });
+  assert.deepEqual(length('RCP'), { value: 250.5, unit: 'ft', basis: 'mixed', byBasis: { quantity_set: 250, geometry: 0.5 } });
   assert.equal(length('HDPE').basis, 'mixed');
   assert.equal(length('HDPE').byBasis.quantity_set, 45.5);
   assert.ok(near(length('HDPE').byBasis.geometry, 80, 'geometry'));
   const metric = getQuantities({ model_id: modelId, group_by: ['material'], ifc_class: 'IfcPipeSegment', unit_system: 'metric' });
-  assert.ok(near(metric.rows.find((r) => r.group.material === 'RCP').quantities.length.value, 76.2));
+  assert.ok(near(metric.rows.find((r) => r.group.material === 'RCP').quantities.length.value, 250.5 * 0.3048));
   closeModel({ model_id: modelId });
 });
 
 test('list_elements filters by class, name and property; structures count by scope', async () => {
   const { modelId } = await loadIfc({ path: modelPath('utility-storm-sewer.ifc') });
-  assert.equal(listElements({ model_id: modelId, ifc_class: 'IfcPipeSegment' }).total, 4);
+  assert.equal(listElements({ model_id: modelId, ifc_class: 'IfcPipeSegment' }).total, 5);
   assert.equal(listElements({ model_id: modelId, name_contains: 'hdpe' }).total, 3);
-  assert.equal(listElements({ model_id: modelId, property: 'Pset_PipeSegmentTypeCommon.NominalDiameter', property_value: 1 }).total, 2);
+  assert.equal(listElements({ model_id: modelId, property: 'Pset_PipeSegmentTypeCommon.NominalDiameter', property_value: 1 }).total, 3);
   const scopes = getQuantities({ model_id: modelId, group_by: ['scope'], ifc_class: 'IfcDistributionChamberElement' }).rows;
   assert.deepEqual(scopes.map((r) => [r.group.scope, r.count]).sort(), [['Catch basin', 1], ['Manhole', 1]]);
   const byProperty = getQuantities({ model_id: modelId, group_by: ['property:Pset_PipeSegmentTypeCommon.NominalDiameter'] }).rows;
-  assert.equal(byProperty.find((r) => r.group['property:Pset_PipeSegmentTypeCommon.NominalDiameter'] === 1).count, 2);
+  assert.equal(byProperty.find((r) => r.group['property:Pset_PipeSegmentTypeCommon.NominalDiameter'] === 1).count, 3);
   assert.throws(() => getQuantities({ model_id: modelId, group_by: ['colour'] }), /Unknown group_by key/);
   closeModel({ model_id: modelId });
 });
@@ -107,6 +107,44 @@ test('load_ifc warns about the US survey foot and about missing units', async ()
   const assumed = await loadIfc({ path: unitless });
   assert.equal(assumed.lengthUnit.toMetres, 1);
   assert.match(assumed.warnings.join('\n'), /No length unit/);
+});
+
+test('load_ifc rejects a file that is not IFC and warns about a truncated file', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ifc-takeoff-bad-'));
+  const notIfc = join(dir, 'notes.ifc');
+  writeFileSync(notIfc, 'plain text');
+  await assert.rejects(loadIfc({ path: notIfc }), /not an IFC STEP file/);
+  const source = readFileSync(modelPath('utility-storm-sewer.ifc'), 'utf8');
+  const truncated = join(dir, 'truncated.ifc');
+  writeFileSync(truncated, source.slice(0, source.indexOf('IFCPIPEFITTING')));
+  assert.match((await loadIfc({ path: truncated })).warnings.join('\n'), /may be truncated/);
+});
+
+test('a zero quantity-set value falls back to geometry, and the element beats its type', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ifc-takeoff-precedence-'));
+  const source = readFileSync(modelPath('utility-storm-sewer.ifc'), 'utf8');
+  const lengthOf = async (file, name) => {
+    const { modelId } = await loadIfc({ path: file });
+    return listElements({ model_id: modelId, name_contains: name }).elements.find((e) => e.name === name).quantities[0];
+  };
+
+  const zero = join(dir, 'zero.ifc');
+  writeFileSync(zero, source.replace("IFCQUANTITYLENGTH('Length',$,$,100.,$)", "IFCQUANTITYLENGTH('Length',$,$,0.,$)"));
+  const fromGeometry = await lengthOf(zero, 'SD-1');
+  assert.equal(fromGeometry.basis, 'geometry');
+  assert.ok(near(fromGeometry.value, 100, 'geometry'));
+
+  const typed = join(dir, 'typed.ifc');
+  const last = Math.max(...[...source.matchAll(/^#(\d+)=/gm)].map((m) => Number(m[1])));
+  const typeLine = source.match(/^#(\d+)=IFCPIPESEGMENTTYPE\('([^']+)',\$,'12" RCP Class III',\$,\$,\$/m);
+  const withTypeQuantity = source
+    .replace(typeLine[0], `${typeLine[0].slice(0, -2)}(#${last + 2})`)
+    .replace('ENDSEC;\nEND-ISO', `#${last + 1}=IFCQUANTITYLENGTH('Length',$,$,999.,$);\n#${last + 2}=IFCELEMENTQUANTITY('0TypeQuantitySet0000001',$,'Qto_PipeSegmentBaseQuantities',$,$,(#${last + 1}));\nENDSEC;\nEND-ISO`);
+  assert.notEqual(withTypeQuantity, source);
+  writeFileSync(typed, withTypeQuantity);
+  assert.equal((await lengthOf(typed, 'SD-1')).value, 100);
+  const stub = await lengthOf(typed, 'SD-3 stub');
+  assert.deepEqual([stub.value, stub.basis], [999, 'quantity_set']);
 });
 
 test('a custom mapping file changes the material key', async () => {

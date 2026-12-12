@@ -146,7 +146,7 @@ function readPropertyDefinitions(api, modelID, definitionIDs, units) {
     for (const quantity of set.Quantities ?? []) {
       const entry = QUANTITY_VALUE_FIELD[quantity?.constructor?.name];
       const amount = entry && Number(value(quantity[entry.field]));
-      if (!entry || !Number.isFinite(amount) || amount < 0) continue;
+      if (!entry || !Number.isFinite(amount) || amount <= 0) continue;
       const unit = (quantity.Unit && unitToSi(quantity.Unit)) || units[entry.kind];
       quantitySets.push({ kind: entry.kind, name: text(quantity.Name), setName, si: amount * unit.si });
     }
@@ -154,7 +154,16 @@ function readPropertyDefinitions(api, modelID, definitionIDs, units) {
   return { properties, quantitySets };
 }
 
-function measure(ifcClass, quantitySets, mesh) {
+function extrusionDepth(api, modelID, line, units) {
+  if (line.Representation == null) return null;
+  const shape = api.GetLine(modelID, line.Representation.value, true);
+  const items = (shape.Representations ?? []).flatMap((representation) => representation.Items ?? []);
+  if (items.length !== 1 || items[0].constructor.name !== 'IfcExtrudedAreaSolid') return null;
+  const depth = Number(value(items[0].Depth));
+  return depth > 0 ? depth * units.length.si : null;
+}
+
+function measure(ifcClass, quantitySets, mesh, depth) {
   const quantities = [];
   const gaps = [];
   for (const kind of classEntry(ifcClass).measure) {
@@ -167,6 +176,8 @@ function measure(ifcClass, quantitySets, mesh) {
       .find(Boolean);
     if (fromSet) {
       quantities.push({ kind, si: fromSet.si, basis: 'quantity_set', source: `IFC: ${ifcClass}, ${fromSet.setName}.${fromSet.name}` });
+    } else if (kind === 'length' && depth) {
+      quantities.push({ kind, si: depth, basis: 'geometry', source: `IFC: ${ifcClass}, geometry (extrusion depth)` });
     } else if (mesh) {
       quantities.push({ kind, si: mesh[kind], basis: 'geometry', source: `IFC: ${ifcClass}, geometry (${GEOMETRY_METHOD[kind]})` });
     } else {
@@ -182,11 +193,18 @@ export function loadMapping(path) {
 }
 
 export async function readIfc(path, mapping = DEFAULT_MAPPING) {
+  const bytes = readFileSync(path);
+  if (!bytes.subarray(0, 1024).toString('latin1').includes('ISO-10303-21')) {
+    throw new Error(`${path} is not an IFC STEP file. Expected an ISO-10303-21 header.`);
+  }
   const api = await webIfc();
-  const modelID = api.OpenModel(new Uint8Array(readFileSync(path)));
+  const modelID = api.OpenModel(new Uint8Array(bytes));
   if (modelID < 0) throw new Error(`web-ifc could not open ${path}`);
   try {
     const warnings = [];
+    if (!bytes.subarray(-1024).toString('latin1').includes('END-ISO-10303-21')) {
+      warnings.push('The file has no END-ISO-10303-21 marker. It may be truncated, so elements can be missing.');
+    }
     const units = readUnits(api, modelID, warnings);
     const meshes = collectMeshes(api, modelID);
     const definitions = indexRelations(api, modelID, WebIFC.IFCRELDEFINESBYPROPERTIES, 'RelatedObjects', 'RelatingPropertyDefinition');
@@ -205,7 +223,10 @@ export async function readIfc(path, mapping = DEFAULT_MAPPING) {
       const typeID = types.get(expressID)?.[0];
       const type = typeID == null ? null : api.GetLine(modelID, typeID);
       const typeSets = (type?.HasPropertySets ?? []).map((ref) => ref.value);
-      const { properties, quantitySets } = readPropertyDefinitions(api, modelID, [...typeSets, ...(definitions.get(expressID) ?? [])], units);
+      const own = readPropertyDefinitions(api, modelID, definitions.get(expressID) ?? [], units);
+      const inherited = readPropertyDefinitions(api, modelID, typeSets, units);
+      const properties = { ...inherited.properties, ...own.properties };
+      const quantitySets = [...own.quantitySets, ...inherited.quantitySets];
       const materialID = materials.get(expressID)?.[0] ?? (typeID == null ? undefined : materials.get(typeID)?.[0]);
       const rawMaterial = materialID == null ? null : materialName(api, modelID, materialID);
       const containerID = containers.get(expressID)?.[0];
@@ -227,7 +248,7 @@ export async function readIfc(path, mapping = DEFAULT_MAPPING) {
       element.material = materialKey(mapping, [rawMaterial, element.typeName, element.name]);
       element.size = sizeOf(mapping, properties, [element.typeName, element.name], units);
       element.scope = scopeOf(mapping, ifcClass, element);
-      const { quantities, gaps } = measure(ifcClass, quantitySets, parts && measureMesh(parts));
+      const { quantities, gaps } = measure(ifcClass, quantitySets, parts && measureMesh(parts), extrusionDepth(api, modelID, line, units));
       element.quantities = quantities;
       if (gaps.length) warnings.push(`${ifcClass} "${element.name}" (${element.globalId}) has no quantity set and no geometry for: ${gaps.join(', ')}.`);
       elements.push(element);
