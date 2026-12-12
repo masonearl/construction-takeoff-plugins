@@ -26,7 +26,7 @@ export function groupReader(key) {
   if (GROUP_KEYS[key]) return GROUP_KEYS[key];
   if (key.startsWith('property:')) {
     const name = key.slice('property:'.length);
-    return (e) => e.properties[name] ?? null;
+    return (e) => (Object.hasOwn(e.properties, name) ? e.properties[name] : null);
   }
   throw new Error(`Unknown group_by key "${key}". Use ${Object.keys(GROUP_KEYS).join(', ')} or property:<Pset>.<Name>.`);
 }

@@ -143,8 +143,41 @@ test('a zero quantity-set value falls back to geometry, and the element beats it
   assert.notEqual(withTypeQuantity, source);
   writeFileSync(typed, withTypeQuantity);
   assert.equal((await lengthOf(typed, 'SD-1')).value, 100);
+  const gross = join(dir, 'gross.ifc');
+  writeFileSync(gross, withTypeQuantity.replace("IFCQUANTITYLENGTH('Length',$,$,150.,$)", "IFCQUANTITYLENGTH('GrossLength',$,$,150.,$)"));
+  assert.equal((await lengthOf(gross, 'SD-2')).value, 150);
   const stub = await lengthOf(typed, 'SD-3 stub');
   assert.deepEqual([stub.value, stub.basis], [999, 'quantity_set']);
+});
+
+test('geometry length uses extrusion depth for circular profiles and the mesh axis otherwise', async () => {
+  const source = (await loadIfc({ path: modelPath('utility-storm-sewer.ifc') })).modelId;
+  const pipes = listElements({ model_id: source, ifc_class: 'IfcPipeSegment' }).elements;
+  for (const name of ['SS-1', 'SD-3 stub']) {
+    assert.match(pipes.find((e) => e.name === name).quantities[0].source, /extrusion depth of a circular profile/);
+  }
+  const building = (await loadIfc({ path: modelPath('building-small.ifc') })).modelId;
+  const [column] = listElements({ model_id: building, ifc_class: 'IfcColumn' }).elements;
+  assert.match(column.quantities[0].source, /principal axis extent of the mesh/);
+});
+
+test('a dangling geometry reference does not stop the load', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ifc-takeoff-dangling-'));
+  const source = readFileSync(modelPath('utility-storm-sewer.ifc'), 'utf8');
+  const broken = source.replace(/IFCPRODUCTDEFINITIONSHAPE\(\$,\$,\(#\d+\)\)/, 'IFCPRODUCTDEFINITIONSHAPE($,$,(#99999))');
+  assert.notEqual(broken, source);
+  const file = join(dir, 'dangling.ifc');
+  writeFileSync(file, broken);
+  assert.equal((await loadIfc({ path: file })).elementCount, 9);
+  const headerOnly = join(dir, 'header.ifc');
+  writeFileSync(headerOnly, source.slice(0, source.indexOf('DATA;')));
+  const garbage = join(dir, 'garbage.ifc');
+  writeFileSync(garbage, 'ISO-10303-21;\nHEADER;\ngarbage garbage\n');
+  await assert.rejects(loadIfc({ path: garbage }), /web-ifc could not open/);
+  await loadIfc({ path: modelPath('building-small.ifc') });
+  const empty = await loadIfc({ path: headerOnly });
+  assert.equal(empty.elementCount, 0);
+  assert.match(empty.warnings.join('\n'), /may be truncated/);
 });
 
 test('a custom mapping file changes the material key', async () => {

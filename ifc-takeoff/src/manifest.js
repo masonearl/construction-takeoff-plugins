@@ -15,6 +15,8 @@ const BASIS_TEXT = {
   count: () => 'One IFC element.',
 };
 
+const clip = (text, max) => [...text].slice(0, max).join('').trim();
+
 export function manifestElementIds(elements) {
   const seen = new Set();
   return elements.map((element) => {
@@ -45,13 +47,13 @@ export function buildManifest({ elements, glb, title, unitSystem }) {
     id: randomUUID(),
     modelID: randomUUID(),
     projectID: randomUUID(),
-    title: title.trim().slice(0, MANIFEST_LIMITS.name).trim(),
+    title: clip(title.trim(), MANIFEST_LIMITS.name),
     summary: `IFC takeoff model with ${elements.length} element(s) in ${unitSystem} units. Classes: ${classes.join(', ')}.`.slice(0, MANIFEST_LIMITS.text),
     assetSHA256: createHash('sha256').update(glb).digest('hex'),
     elements: elements.map((element, node) => ({
       id: element.id,
       node,
-      name: element.name.slice(0, MANIFEST_LIMITS.name).trim(),
+      name: clip(element.name, MANIFEST_LIMITS.name),
       scope: element.scope,
       source: [...new Set(element.quantities.map((q) => q.source))].join('; ').slice(0, MANIFEST_LIMITS.text),
       quantities: element.quantities.slice(0, MANIFEST_LIMITS.quantities).map((quantity) => {

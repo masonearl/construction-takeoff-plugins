@@ -154,16 +154,20 @@ function readPropertyDefinitions(api, modelID, definitionIDs, units) {
   return { properties, quantitySets };
 }
 
-function extrusionDepth(api, modelID, line, units) {
+const CIRCULAR_PROFILES = new Set(['IfcCircleProfileDef', 'IfcCircleHollowProfileDef']);
+
+function circularExtrusionDepth(api, modelID, line, units) {
   if (line.Representation == null) return null;
   const shape = api.GetLine(modelID, line.Representation.value, true);
-  const items = (shape.Representations ?? []).flatMap((representation) => representation.Items ?? []);
-  if (items.length !== 1 || items[0].constructor.name !== 'IfcExtrudedAreaSolid') return null;
-  const depth = Number(value(items[0].Depth));
+  const items = (shape?.Representations ?? []).flatMap((representation) => representation?.Items ?? []);
+  const [solid] = items;
+  if (items.length !== 1 || solid?.constructor?.name !== 'IfcExtrudedAreaSolid') return null;
+  if (!CIRCULAR_PROFILES.has(solid.SweptArea?.constructor?.name)) return null;
+  const depth = Number(value(solid.Depth));
   return depth > 0 ? depth * units.length.si : null;
 }
 
-function measure(ifcClass, quantitySets, mesh, depth) {
+function measure(ifcClass, own, inherited, mesh, readDepth) {
   const quantities = [];
   const gaps = [];
   for (const kind of classEntry(ifcClass).measure) {
@@ -171,13 +175,15 @@ function measure(ifcClass, quantitySets, mesh, depth) {
       quantities.push({ kind, si: 1, basis: 'count', source: `IFC: ${ifcClass}, one element` });
       continue;
     }
-    const fromSet = QUANTITY_SET_NAMES[kind]
-      .map((name) => quantitySets.find((q) => q.kind === kind && q.name === name))
+    const pick = (sets) => QUANTITY_SET_NAMES[kind]
+      .map((name) => sets.find((q) => q.kind === kind && q.name === name))
       .find(Boolean);
+    const fromSet = pick(own) ?? pick(inherited);
+    const depth = fromSet || kind !== 'length' ? null : readDepth();
     if (fromSet) {
       quantities.push({ kind, si: fromSet.si, basis: 'quantity_set', source: `IFC: ${ifcClass}, ${fromSet.setName}.${fromSet.name}` });
-    } else if (kind === 'length' && depth) {
-      quantities.push({ kind, si: depth, basis: 'geometry', source: `IFC: ${ifcClass}, geometry (extrusion depth)` });
+    } else if (depth) {
+      quantities.push({ kind, si: depth, basis: 'geometry', source: `IFC: ${ifcClass}, geometry (extrusion depth of a circular profile)` });
     } else if (mesh) {
       quantities.push({ kind, si: mesh[kind], basis: 'geometry', source: `IFC: ${ifcClass}, geometry (${GEOMETRY_METHOD[kind]})` });
     } else {
@@ -194,15 +200,20 @@ export function loadMapping(path) {
 
 export async function readIfc(path, mapping = DEFAULT_MAPPING) {
   const bytes = readFileSync(path);
-  if (!bytes.subarray(0, 1024).toString('latin1').includes('ISO-10303-21')) {
+  if (!bytes.includes('ISO-10303-21')) {
     throw new Error(`${path} is not an IFC STEP file. Expected an ISO-10303-21 header.`);
   }
   const api = await webIfc();
-  const modelID = api.OpenModel(new Uint8Array(bytes));
+  let modelID;
+  try {
+    modelID = api.OpenModel(new Uint8Array(bytes));
+  } catch (error) {
+    throw new Error(`web-ifc could not open ${path}: ${error.message}`, { cause: error });
+  }
   if (modelID < 0) throw new Error(`web-ifc could not open ${path}`);
   try {
     const warnings = [];
-    if (!bytes.subarray(-1024).toString('latin1').includes('END-ISO-10303-21')) {
+    if (!bytes.includes('END-ISO-10303-21')) {
       warnings.push('The file has no END-ISO-10303-21 marker. It may be truncated, so elements can be missing.');
     }
     const units = readUnits(api, modelID, warnings);
@@ -226,7 +237,6 @@ export async function readIfc(path, mapping = DEFAULT_MAPPING) {
       const own = readPropertyDefinitions(api, modelID, definitions.get(expressID) ?? [], units);
       const inherited = readPropertyDefinitions(api, modelID, typeSets, units);
       const properties = { ...inherited.properties, ...own.properties };
-      const quantitySets = [...own.quantitySets, ...inherited.quantitySets];
       const materialID = materials.get(expressID)?.[0] ?? (typeID == null ? undefined : materials.get(typeID)?.[0]);
       const rawMaterial = materialID == null ? null : materialName(api, modelID, materialID);
       const containerID = containers.get(expressID)?.[0];
@@ -248,12 +258,14 @@ export async function readIfc(path, mapping = DEFAULT_MAPPING) {
       element.material = materialKey(mapping, [rawMaterial, element.typeName, element.name]);
       element.size = sizeOf(mapping, properties, [element.typeName, element.name], units);
       element.scope = scopeOf(mapping, ifcClass, element);
-      const { quantities, gaps } = measure(ifcClass, quantitySets, parts && measureMesh(parts), extrusionDepth(api, modelID, line, units));
+      const { quantities, gaps } = measure(ifcClass, own.quantitySets, inherited.quantitySets, parts && measureMesh(parts), () => circularExtrusionDepth(api, modelID, line, units));
       element.quantities = quantities;
       if (gaps.length) warnings.push(`${ifcClass} "${element.name}" (${element.globalId}) has no quantity set and no geometry for: ${gaps.join(', ')}.`);
       elements.push(element);
     }
     return { schema: api.GetModelSchema(modelID), units, elements, warnings };
+  } catch (error) {
+    throw new Error(`web-ifc could not read ${path}: ${error.message}`, { cause: error });
   } finally {
     api.CloseModel(modelID);
   }

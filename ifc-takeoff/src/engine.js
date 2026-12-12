@@ -46,7 +46,7 @@ function select(loaded, { ifc_class: ifcClass, name_contains: nameContains, prop
   const needle = nameContains?.toLowerCase();
   return loaded.elements.filter((e) => (!classes || classes.has(e.ifcClass.toLowerCase()))
     && (!needle || e.name.toLowerCase().includes(needle) || (e.typeName ?? '').toLowerCase().includes(needle))
-    && (!property || (property in e.properties && (propertyValue == null || String(e.properties[property]) === String(propertyValue)))));
+    && (!property || (Object.hasOwn(e.properties, property) && (propertyValue == null || String(e.properties[property]) === String(propertyValue)))));
 }
 
 export function listElements({ model_id: modelId, limit = 200, offset = 0, unit_system: unitSystem, ...filter }) {

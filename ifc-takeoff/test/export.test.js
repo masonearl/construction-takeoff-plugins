@@ -91,6 +91,12 @@ test('a long element name with a space at the cut still exports', async () => {
   const manifest = JSON.parse(readFileSync(result.manifest, 'utf8'));
   assert.equal(manifest.elements.find((e) => e.name.startsWith('AAA')).name, 'A'.repeat(199));
   assert.equal(manifest.title, 'T'.repeat(199));
+
+  const emoji = join(dir, 'emoji.ifc');
+  writeFileSync(emoji, readFileSync(modelPath('building-small.ifc'), 'utf8').replace("'Ground slab'", `'${'B'.repeat(199)}\\X2\\D83DDE00\\X0\\ more'`));
+  const second = await loadIfc({ path: emoji });
+  const written = readFileSync(exportTakeoffModel({ model_id: second.modelId, output_dir: join(dir, 'emoji') }).manifest, 'utf8');
+  assert.ok(!/\\ud83d(?!\\ude00)/i.test(written) && written.isWellFormed());
 });
 
 test('validateManifest rejects broken manifests', async () => {

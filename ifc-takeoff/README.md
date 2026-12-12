@@ -72,14 +72,14 @@ The engine reads IFC2x3, IFC4, and IFC4x3 files. It measures every `IfcElement` 
 Every quantity records its basis:
 
 - `quantity_set`: the value comes from an `IfcElementQuantity`, for example `Qto_PipeSegmentBaseQuantities.Length`. The engine uses a quantity set first.
-- `geometry`: the element has no usable quantity set, so the engine measures the web-ifc mesh. Length is the extrusion depth when the body is one extruded solid. Otherwise length is the extent of the mesh along its principal axis. Area is the largest planar face. Volume is the volume of the closed mesh.
+- `geometry`: the element has no usable quantity set, so the engine measures the web-ifc mesh. Length is the extrusion depth when the body is one extruded solid with a circular profile, as for most pipes. Otherwise length is the extent of the mesh along its principal axis. Area is the largest planar face. Volume is the volume of the closed mesh.
 - `count`: one element.
 
 A grouped row reports `mixed` when it adds values with different bases, and `byBasis` gives the split.
 
 The principal-axis length is too short for curved or multi-segment sweeps, and it is wrong for a segment that is shorter than its width. Review every `geometry` value against the drawings.
 
-A quantity on the element takes priority over a quantity on its type. The engine ignores a quantity-set value of zero.
+A quantity on the element takes priority over a quantity of the same kind on its type. The engine ignores a quantity-set value of zero.
 
 `load_ifc` warns when the file has no length unit, when the length unit is the US survey foot, and when the file has no end marker.
 
